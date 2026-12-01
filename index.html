@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Our home</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f2f5f3;--card:#fff;--ink:#1f2f2c;--mut:#6d7b77;--dk:#2f4f4a;--gold:#e0a03a;--sage:#8fa59d;--soft:#e7ecea;--r:24px}
+@media(prefers-color-scheme:dark){:root{--bg:#161d1b;--card:#212b28;--ink:#eef3f1;--mut:#94a39e;--soft:#2b3733}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:110px}
+header{display:flex;align-items:center;gap:10px;padding:14px 18px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--dk);display:grid;place-items:center;font-size:20px}
+header b{font-size:22px;flex:1;letter-spacing:-.5px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;margin-left:-10px;border:2px solid var(--bg)}
+main{padding:0 16px}
+.card{background:var(--card);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:0 2px 12px #0000000a}
+h1{font-size:30px;margin:6px 0 2px;letter-spacing:-1px}.sub{color:var(--mut);margin:0 0 14px}
+.c{text-align:center}.mut{color:var(--mut)}
+.pets{display:flex;justify-content:center;gap:28px;margin:10px 0}
+.pill{display:inline-block;border:1px solid var(--soft);border-radius:20px;padding:7px 16px;font-weight:600;margin:4px}
+.row2{display:flex;gap:12px;margin-top:14px}
+.btn{flex:1;border:0;border-radius:18px;padding:16px;font:600 17px inherit;background:var(--soft);color:var(--ink)}
+.btn.dk{background:var(--sage);color:#fff}.btn.done{opacity:.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--card);border-radius:20px;padding:16px 6px;text-align:center}
+.stat b{display:block;font-size:34px;letter-spacing:-1px}.stat span{color:var(--mut);font-size:14px}
+.tabs{display:flex;background:var(--soft);border-radius:18px;padding:5px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;padding:11px;border-radius:14px;font:600 16px inherit;color:var(--mut)}
+.tabs .on{background:var(--card);color:var(--ink);box-shadow:0 1px 6px #0002}
+.add{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+input,select,textarea{flex:1;min-width:0;border:0;background:var(--soft);color:var(--ink);border-radius:16px;padding:15px;font:16px inherit;outline:none}
+.plus{width:56px;flex:none;border:0;border-radius:18px;background:var(--dk);color:#fff;font-size:28px}
+.item{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--soft)}.item:last-child{border:0}
+.item .t{flex:1;min-width:0;font-weight:600;word-break:break-word}.item small{display:block;color:var(--mut);font-weight:400}
+.item.d .t{text-decoration:line-through;color:var(--mut)}
+.ck{width:32px;height:32px;border-radius:10px;border:2px solid var(--soft);background:none;color:#fff;flex:none;font-size:18px}
+.d .ck{background:var(--dk);border-color:var(--dk)}
+.x{border:0;background:none;font-size:18px;color:var(--mut);padding:6px}
+.empty{color:var(--mut);text-align:center;padding:22px 0}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border-radius:28px;display:flex;padding:8px;box-shadow:0 4px 24px #0003}
+nav button{flex:1;border:0;background:none;border-radius:20px;padding:8px 0;color:var(--mut);font:600 12px inherit;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button i{font-style:normal;font-size:22px}nav .on{background:var(--soft);color:var(--ink)}
+nav .me i{width:56px;height:56px;border-radius:50%;background:var(--gold);display:grid;place-items:center;margin-top:-30px;box-shadow:0 0 0 5px var(--card),0 6px 16px #e0a03a66}
+.moods{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.moods button{border:0;background:var(--soft);color:var(--ink);border-radius:16px;padding:10px 14px;font:15px inherit}
+label{display:block;color:var(--mut);margin:12px 0 6px;font-size:14px}
+</style></head><body>
+<header><div class="logo">🐾</div><b>Our home</b><span class="av" id="a1" style="background:var(--gold)"></span><span class="av" id="a2" style="background:var(--dk)"></span></header>
+<main id="m"></main>
+<nav id="nav"></nav>
+<script>
+const tg=window.Telegram&&Telegram.WebApp;if(tg){tg.ready();tg.expand()}
+const KEY="lapka_v1";
+const def={n1:"Stas",n2:"Viktoria",p1:"Сіма",p2:"Бруно",start:new Date(Date.now()-172*864e5).toISOString().slice(0,10),
+shop:[],todo:[],rec:[],places:[],wish:[],feed:{last:"",streak:0},msg:null,tab:"we",sub:"shop",ws:"all"};
+let S=JSON.parse(JSON.stringify(def));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toISOString().slice(0,10);
+// ===== Supabase (заповни свої дані, див. інструкцію) =====
+const SB_URL="";            // https://xxxx.supabase.co
+const SB_KEY="";            // anon public key
+const BOT_APP="";           // username_бота/назва_застосунку, напр. ourhome_bot/app
+const LOCAL=["tab","sub","ws","who","code"];
+let pushT,online=false;
+const shared=()=>{const o={};for(const k in S)if(!LOCAL.includes(k))o[k]=S[k];return o};
+function rpc(fn,body){return fetch(SB_URL+"/rest/v1/rpc/"+fn,{method:"POST",headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
+function lsave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){lsave();if(!SB_URL)return;clearTimeout(pushT);pushT=setTimeout(sync,700)}
+function merge(r){const dead=new Set([...(S.dead||[]),...(r.dead||[])]);
+ for(const k of["shop","todo","rec","places","wish"]){const m=new Map();
+  [...(S[k]||[]),...(r[k]||[])].forEach(o=>{if(dead.has(o.id))return;const q=m.get(o.id);if(!q||(o.ts||0)>(q.ts||0))m.set(o.id,o)});
+  S[k]=[...m.values()].sort((a,b)=>b.id-a.id)}
+ S.dead=[...dead];
+ if((r.sts||0)>(S.sts||0)){for(const k of["n1","n2","p1","p2","start"])if(r[k])S[k]=r[k];S.sts=r.sts}
+ if(r.msg&&(!S.msg||r.msg.at>S.msg.at))S.msg=r.msg;
+ if(r.feed&&(r.feed.ts||0)>(S.feed.ts||0))S.feed=r.feed}
+async function sync(){if(!SB_URL||!S.code)return;
+ try{const before=JSON.stringify(shared());const r=await rpc("get_couple",{p_code:S.code});if(r)merge(r);
+  const after=JSON.stringify(shared());lsave();
+  if(!r||after!==JSON.stringify(r))await rpc("save_couple",{p_code:S.code,p_data:shared()});
+  online=true;if(before!==after&&!document.activeElement.matches("input,select,textarea"))render()}
+ catch(e){online=false}}
+function load(cb){let v=null;try{v=localStorage.getItem(KEY)}catch(e){}
+ if(v)S=Object.assign(S,JSON.parse(v));
+ const sp=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param;
+ if(sp&&sp.length>=12)S.code=sp;
+ if(!S.code){const a="abcdefghjkmnpqrstuvwxyz23456789";S.code=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>a[x%a.length]).join("")}
+ lsave();cb();sync();setInterval(sync,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)sync()})}
+const days=()=>Math.max(0,Math.floor((Date.now()-new Date(S.start))/864e5));
+const stages=[[0,"Малюк"],[30,"Непосида"],[90,"Підліток"],[182,"Дорослий"],[365,"Мудрець"]];
+function stage(){const d=days();let i=0;stages.forEach((s,k)=>{if(d>=s[0])i=k});const nx=stages[i+1];return[stages[i][1],nx?nx[0]-d:0]}
+const cat=`<svg width="150" height="190" viewBox="0 0 150 190"><path d="M108 140c30-8 36-40 22-52" stroke="#858a9c" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="68" cy="138" r="48" fill="#a8adbd"/><ellipse cx="68" cy="145" rx="27" ry="30" fill="#f6e8d8"/><path d="M26 62 20 8 58 36zM110 62 116 8 78 36z" fill="#a8adbd"/><circle cx="68" cy="72" r="46" fill="#a8adbd"/><path d="M30 40 28 16 46 30zM106 40 108 16 90 30z" fill="#e9b3b8"/><path d="M50 70q7-6 14 0M74 70q7-6 14 0" stroke="#444" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="46" cy="84" r="8" fill="#e9b3b8" opacity=".6"/><circle cx="92" cy="84" r="8" fill="#e9b3b8" opacity=".6"/><path d="M60 88q8 8 16 0" stroke="#444" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M4 76l30 4M4 90l30-4M134 76l-30 4M134 90l-30-4" stroke="#777" stroke-width="2"/><path d="M34 118q34 10 68 0" stroke="#2f5a4c" stroke-width="6" fill="none"/></svg>`;
+const dog=`<svg width="150" height="190" viewBox="0 0 150 190"><path d="M112 130c18-6 20-28 14-40" stroke="#d1ae80" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="68" cy="140" r="46" fill="#d1ae80"/><ellipse cx="68" cy="148" rx="27" ry="28" fill="#f6e8d8"/><ellipse cx="22" cy="70" rx="14" ry="26" fill="#a98557"/><ellipse cx="114" cy="70" rx="14" ry="26" fill="#a98557"/><circle cx="68" cy="68" r="42" fill="#d1ae80"/><ellipse cx="86" cy="38" rx="16" ry="12" fill="#b99565"/><path d="M48 68q8-9 16 0M72 68q8-9 16 0" stroke="#333" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="68" cy="88" rx="22" ry="16" fill="#f6e8d8"/><ellipse cx="68" cy="82" rx="8" ry="6" fill="#333"/><path d="M62 94q6 14 12 0z" fill="#f08a96"/><path d="M34 116q34 10 68 0" stroke="#2f5a4c" stroke-width="6" fill="none"/></svg>`;
+const TABS=[["places","📍","Місця"],["home","🏠","Дім"],["we","🐾","Ми"],["wish","🎁","Вішлист"],["more","⋯","Ще"]];
+function nav(){document.getElementById("nav").innerHTML=TABS.map(t=>`<button class="${t[0]=="we"?"me ":""}${S.tab==t[0]?"on":""}" onclick="go('${t[0]}')"><i>${t[1]}</i>${t[2]}</button>`).join("")}
+function go(t){S.tab=t;lsave();render()}
+function addList(k,ph,extra){return `<div class="add"><input id="in" placeholder="${ph}" onkeydown="if(event.key=='Enter')add('${k}')"><button class="plus" onclick="add('${k}')">+</button></div>`}
+function add(k){const el=document.getElementById("in");const v=el.value.trim();if(!v)return;
+ const o={id:Date.now(),t:v,done:false,ts:Date.now()};
+ if(k=="places"){o.kind=document.getElementById("kd").value;o.date=today()}
+ if(k=="wish"){o.who=document.getElementById("wh").value;const p=document.getElementById("pr").value.trim();if(p)o.price=p}
+ S[k].unshift(o);save();render()}
+function tog(k,id){const o=S[k].find(x=>x.id==id);o.done=!o.done;o.ts=Date.now();save();render()}
+function del(k,id){S.dead=[...(S.dead||[]),id];S[k]=S[k].filter(x=>x.id!=id);save();render()}
+function list(k,fmt){const a=S[k];if(!a.length)return`<div class="empty">Поки порожньо — додай перший запис</div>`;
+ const s=[...a.filter(x=>!x.done),...a.filter(x=>x.done)];
+ return`<div class="card" style="padding:4px 18px">`+s.map(o=>`<div class="item ${o.done?"d":""}"><button class="ck" onclick="tog('${k}',${o.id})">${o.done?"✓":""}</button><div class="t">${esc(o.t)}${fmt?`<small>${fmt(o)}</small>`:""}</div><button class="x" onclick="del('${k}',${o.id})">🗑</button></div>`).join("")+`</div>`}
+function we(){const[st,left]=stage(),fed=S.feed.last==today(),m=S.msg;
+ const visits=S.places.filter(p=>p.kind=="date"&&p.done).length,trips=S.places.filter(p=>p.kind=="trip"&&p.done).length;
+ return`<div class="card c"><h1 style="font-size:26px">${esc(S.n1)} &amp; ${esc(S.n2)}</h1><div class="mut">${days()} днів разом</div>
+ <div class="pets">${cat}${dog}</div><span class="pill">${st}</span><span class="pill">🔥 ${S.feed.streak}</span>
+ <p class="mut">${esc(S.p1)} і ${esc(S.p2)} ${fed?"у чудовому настрої":"чекають на їжу"}${left?` · До наступної стадії: ${left} дн.`:""}</p>
+ <div class="row2"><button class="btn dk ${fed?"done":""}" onclick="feed()">🍲 Нагодовано</button><button class="btn" onclick="S.tab='feel';render()">♥ Почуття</button></div></div>
+ ${m?`<div class="card" style="display:flex;gap:14px;align-items:center"><span style="font-size:34px">${m.e}</span><div><b>${esc(m.who)}: «${esc(m.t)}»</b><div class="mut">${ago(m.at)}</div></div></div>`:""}
+ <div class="stats"><div class="stat"><b>${days()}</b><span>днів разом</span></div><div class="stat"><b>${visits}</b><span>побачень</span></div><div class="stat"><b>${trips}</b><span>поїздок</span></div></div>`}
+function ago(t){const h=Math.floor((Date.now()-t)/36e5);return h<1?"щойно":h<24?h+" год тому":Math.floor(h/24)+" дн тому"}
+function feed(){if(S.feed.last==today())return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+ S.feed.streak=S.feed.last==y?S.feed.streak+1:1;S.feed.last=today();S.feed.ts=Date.now();save();render()}
+function feel(){const me=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||S.n1;
+ const mo=[["❤️","Кохаю тебе"],["🥰","Сумую"],["😘","Дякую, що ти є"],["🤗","Обійми"],["🌙","Солодких снів"]];
+ window.send=(e,t)=>{S.msg={e,t,who:S.who||S.n1,at:Date.now()};S.tab="we";save();render()};
+ return`<div class="card"><h1>Почуття</h1><p class="sub">Що ти зараз відчуваєш?</p><div class="moods">${mo.map(x=>`<button onclick="send('${x[0]}','${x[1]}')">${x[0]} ${x[1]}</button>`).join("")}</div>
+ <div class="add"><input id="ft" placeholder="Своїми словами…"><button class="plus" onclick="send('❤️',document.getElementById('ft').value||'Кохаю тебе')">➤</button></div>
+ <label>Хто пише</label><select onchange="S.who=this.value;save()"><option>${esc(S.n1)}</option><option ${S.who==S.n2?"selected":""}>${esc(S.n2)}</option></select></div>`}
+function home(){const t=[["shop","Покупки"],["todo","Справи"],["rec","Рецепти"]];
+ const ph={shop:"Молоко, хліб…",todo:"Що зробити…",rec:"Назва страви…"}[S.sub];
+ return`<h1>Дім</h1><p class="sub">Покупки та справи, спільні на двох</p><div class="tabs">${t.map(x=>`<button class="${S.sub==x[0]?"on":""}" onclick="S.sub='${x[0]}';render()">${x[1]}</button>`).join("")}</div>`+addList(S.sub,ph)+list(S.sub)}
+function places(){return`<h1>Місця</h1><p class="sub">Куди ходили й куди хочемо</p><div class="add"><select id="kd"><option value="date">Побачення</option><option value="trip">Поїздка</option><option value="want">Хочемо</option></select></div>`+addList("places","Назва місця…")+
+ list("places",o=>({date:"Побачення",trip:"Поїздка",want:"Хочемо"}[o.kind])+" · "+o.date)+`<p class="mut c">Познач ✓ — місце потрапить у лічильник на екрані «Ми»</p>`}
+function wish(){const f=S.ws;const tabs=[["all","Усі"],["1",S.n1],["2",S.n2]];
+ const it=S.wish.filter(o=>f=="all"||o.who==f);const bak=S.wish;S.wish=it;const h=list("wish",o=>(o.who=="1"?S.n1:S.n2)+(o.price?" · "+esc(o.price):""));S.wish=bak;
+ return`<h1>Вішлист</h1><p class="sub">Що кому подарувати</p><div class="tabs">${tabs.map(x=>`<button class="${f==x[0]?"on":""}" onclick="S.ws='${x[0]}';render()">${esc(x[1])}</button>`).join("")}</div>
+ <div class="add"><select id="wh"><option value="1">${esc(S.n1)}</option><option value="2">${esc(S.n2)}</option></select><input id="pr" placeholder="Ціна"></div>`+addList("wish","Бажання…")+h}
+function more(){const f=(k,l)=>`<label>${l}</label><input value="${esc(S[k])}" onchange="S['${k}']=this.value;S.sts=Date.now();save();render()">`;
+ return`<h1>Ще</h1><p class="sub">Налаштування пари</p><div class="card">${f("n1","Ім'я 1")}${f("n2","Ім'я 2")}${f("p1","Улюбленець 1")}${f("p2","Улюбленець 2")}<label>Разом з</label><input type="date" value="${S.start}" onchange="S.start=this.value;S.sts=Date.now();save();render()"></div>${syncCard()}`}
+function syncCard(){if(!SB_URL)return`<div class="card"><b>☁️ Синхронізація вимкнена</b><p class="mut">Вкажи SB_URL і SB_KEY на початку скрипта — тоді дані зберігатимуться в Supabase.</p></div>`;
+ const link=BOT_APP?`https://t.me/${BOT_APP}?startapp=${S.code}`:S.code;
+ return`<div class="card"><b>${online?"☁️ Синхронізовано":"⚠️ Немає зв'язку"}</b><p class="mut">Надішли партнеру ${BOT_APP?"посилання":"код"} — і ви бачитимете одні дані:</p>
+ <input readonly value="${esc(link)}" onclick="this.select()"><div class="row2"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(link)}');this.textContent='Скопійовано ✓'">Копіювати</button></div>
+ <label>Приєднатись до пари за кодом</label><div class="add"><input id="jc" placeholder="Код партнера"><button class="plus" onclick="join()">➤</button></div></div>`}
+function join(){const v=document.getElementById("jc").value.trim();if(v.length<12)return alert("Код занадто короткий");S.code=v;lsave();sync().then(render)}
+function render(){nav();const t=S.tab;document.getElementById("a1").textContent=S.n1[0].toUpperCase();document.getElementById("a2").textContent=S.n2[0].toUpperCase();
+ document.getElementById("m").innerHTML={we,home,places,wish,more,feel}[t]();window.scrollTo(0,0)}
+load(render);
+</script></body></html>
